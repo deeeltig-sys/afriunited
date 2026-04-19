@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Sign In · AfriUnite{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">&#9789; AfriUnite</div>
+    <p class="auth-sub">Welcome back to the continent.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}" style="margin-bottom:14px;">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('login') }}">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" name="username" placeholder="yourname" required autofocus/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;" required/>
+      </div>
+      <button type="submit" class="form-submit">Enter AfriUnite</button>
+    </form>
+
+    <div class="auth-alt">
+      New to AfriUnite? <a href="{{ url_for('signup') }}">Create account</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Alerts · AfriUnite{% endblock %}
+{% block content %}
+<div class="container">
+  <p class="section-title" style="margin-top:8px;">Alerts</p>
+  <div class="card" style="padding:0;overflow:hidden;">
+    {% if notifs %}
+      {% for n in notifs %}
+      <div class="notif-item">
+        <div class="notif-dot"></div>
+        <div class="notif-text">{{ n.text }}</div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="notif-empty">You are all caught up. &#127758;</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

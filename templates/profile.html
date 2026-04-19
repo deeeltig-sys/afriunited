@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ profile_user.username }} · AfriUnite{% endblock %}
+{% block content %}
+<div class="container">
+
+  <div class="profile-card">
+    <div class="profile-banner"></div>
+    <div class="profile-body">
+      <div class="profile-avatar-wrap">
+        {% if profile_user.avatar_url %}
+          <img src="{{ profile_user.avatar_url }}" class="profile-avatar-img" alt="{{ profile_user.username }}"/>
+        {% else %}
+          <div class="profile-avatar">{{ profile_user.initials() }}</div>
+        {% endif %}
+      </div>
+      <div class="profile-name">{{ profile_user.username }}</div>
+      <div class="profile-handle">@{{ profile_user.username }}</div>
+      <div class="post-badges" style="margin-top:10px;">
+        <span class="badge badge-tribe">{{ profile_user.tribe }}</span>
+        <span class="badge badge-country">{{ profile_user.country }}</span>
+      </div>
+      {% if profile_user.bio %}
+        <div class="profile-bio">{{ profile_user.bio }}</div>
+      {% endif %}
+      <div class="profile-stats">
+        <div class="stat-item">
+          <div class="stat-num">{{ user_posts|length }}</div>
+          <div class="stat-lbl">Echoes</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">{{ profile_user.joined }}</div>
+          <div class="stat-lbl">Joined</div>
+        </div>
+      </div>
+    </div>
+
+    {% if me and me.id == profile_user.id %}
+    <div class="edit-form">
+      <h3>Edit Profile</h3>
+      <form method="POST" action="{{ url_for('edit_profile') }}" enctype="multipart/form-data">
+        <div class="form-group">
+          <label class="form-label">Bio</label>
+          <textarea name="bio" rows="3" placeholder="Tell the continent who you are…">{{ profile_user.bio }}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tribe</label>
+          <input type="text" name="tribe" value="{{ profile_user.tribe }}"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Country</label>
+          <input type="text" name="country" value="{{ profile_user.country }}"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Profile Photo</label>
+          <input type="file" name="avatar" accept="image/*" style="padding:8px;"/>
+        </div>
+        <button type="submit" class="form-submit">Save Changes</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+
+  <p class="section-title">Echoes</p>
+
+  {% if user_posts %}
+    {% for post in user_posts %}
+    <div class="card">
+      <div class="post-content">{{ post.content }}</div>
+      {% if post.image_url %}
+        <img src="{{ post.image_url }}" class="post-image" alt="Post image"/>
+      {% endif %}
+      <div class="post-actions">
+        <a href="{{ url_for('like', post_id=post.id) }}"
+           class="action-btn {% if me and post.is_liked_by(me.id) %}liked{% endif %}">
+          <span class="icon">{% if me and post.is_liked_by(me.id) %}&#9829;{% else %}&#9825;{% endif %}</span>
+          <span>{{ post.likes }}</span>
+        </a>
+        <span class="action-btn text-muted" style="cursor:default;">
+          {{ post.timestamp.strftime('%d %b %Y') }}
+        </span>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty">
+      <div class="empty-icon">&#127807;</div>
+      No echoes yet.
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Join AfriUnite{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">&#9789; AfriUnite</div>
+    <p class="auth-sub">One continent. One voice. Your story.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}" style="margin-bottom:14px;">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('signup') }}" enctype="multipart/form-data">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" name="username" placeholder="yourname" required maxlength="40"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;" required/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tribe / Ethnic Group</label>
+        <input type="text" name="tribe" placeholder="e.g. Ashanti, Yoruba, Zulu…" maxlength="60"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Country</label>
+        <input type="text" name="country" placeholder="e.g. Ghana, Nigeria, Kenya…" maxlength="60"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Profile Photo (optional)</label>
+        <input type="file" name="avatar" accept="image/*" style="padding:8px;"/>
+      </div>
+      <button type="submit" class="form-submit">Join the Continent</button>
+    </form>
+
+    <div class="auth-alt">
+      Already have an account? <a href="{{ url_for('login') }}">Sign in</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Messages · AfriUnite{% endblock %}
+{% block content %}
+<div class="container-wide">
+  <p class="section-title" style="margin-top:8px;">Messages</p>
+  <div class="chat-layout">
+
+    <!-- Sidebar -->
+    <div class="chat-sidebar">
+      <div class="chat-sidebar-title">Conversations</div>
+      {% if all_users %}
+        {% for u in all_users %}
+        <a href="{{ url_for('chat', recipient_name=u.username) }}">
+          <div class="chat-user-item {% if recipient and recipient.id == u.id %}active{% endif %}">
+            {% if u.avatar_url %}
+              <img src="{{ u.avatar_url }}" class="avatar-img" style="width:36px;height:36px;" alt="{{ u.username }}"/>
+            {% else %}
+              <div class="avatar" style="width:36px;height:36px;font-size:12px;">{{ u.initials() }}</div>
+            {% endif %}
+            <div>
+              <div class="chat-user-name">{{ u.username }}</div>
+              <div class="chat-user-tribe">{{ u.tribe }}, {{ u.country }}</div>
+            </div>
+          </div>
+        </a>
+        {% endfor %}
+      {% else %}
+        <div class="notif-empty">No other users yet.</div>
+      {% endif %}
+    </div>
+
+    <!-- Main -->
+    {% if recipient %}
+    <div class="chat-main">
+      <div class="chat-header">
+        {% if recipient.avatar_url %}
+          <img src="{{ recipient.avatar_url }}" class="avatar-img" style="width:36px;height:36px;" alt="{{ recipient.username }}"/>
+        {% else %}
+          <div class="avatar" style="width:36px;height:36px;font-size:12px;">{{ recipient.initials() }}</div>
+        {% endif %}
+        <span>{{ recipient.username }}</span>
+        <span class="badge badge-tribe" style="margin-left:8px;">{{ recipient.tribe }}</span>
+      </div>
+
+      <div class="chat-messages" id="msg-box">
+        {% if convo %}
+          {% for msg in convo %}
+          <div>
+            <div class="msg-bubble {% if me and msg.sender_id == me.id %}sent{% else %}recv{% endif %}">
+              {{ msg.text }}
+              <div class="msg-time">{{ msg.time_str() }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="chat-empty">Start the conversation with {{ recipient.username }} &#128075;</div>
+        {% endif %}
+      </div>
+
+      <form method="POST" action="{{ url_for('chat', recipient_name=recipient.username) }}" class="chat-input-row">
+        <input type="text" name="message" placeholder="Type a message…" required autocomplete="off"/>
+        <button type="submit" class="send-btn">Send</button>
+      </form>
+    </div>
+
+    {% else %}
+    <div class="chat-placeholder">
+      <div>
+        <div style="font-size:32px;margin-bottom:10px;">&#9993;</div>
+        Select a person to start messaging
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

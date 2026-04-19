@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Feed · AfriUnite{% endblock %}
+{% block content %}
+<div class="container">
+  <p class="section-title" style="margin-top:8px;">Ubuntu Feed</p>
+
+  {% if posts %}
+    {% for post in posts %}
+    <div class="card">
+      <div class="post-header">
+        {% if post.author_avatar() %}
+          <img src="{{ post.author_avatar() }}" class="avatar-img" alt="{{ post.author_username() }}"/>
+        {% else %}
+          <div class="avatar">{{ post.author_initials() }}</div>
+        {% endif %}
+        <div class="post-meta">
+          <div class="post-author">
+            <a href="{{ url_for('profile', username=post.author_username()) }}">{{ post.author_username() }}</a>
+          </div>
+          <div class="post-badges">
+            <span class="badge badge-tribe">{{ post.tribe }}</span>
+            <span class="badge badge-country">{{ post.country }}</span>
+          </div>
+          <div class="post-time">{{ post.timestamp.strftime('%d %b %Y · %H:%M') }}</div>
+        </div>
+      </div>
+
+      <div class="post-content">{{ post.content }}</div>
+
+      {% if post.image_url %}
+        <img src="{{ post.image_url }}" class="post-image" alt="Post image"/>
+      {% endif %}
+
+      <div class="post-actions">
+        <a href="{{ url_for('like', post_id=post.id) }}"
+           class="action-btn {% if me and post.is_liked_by(me.id) %}liked{% endif %}">
+          <span class="icon">{% if me and post.is_liked_by(me.id) %}&#9829;{% else %}&#9825;{% endif %}</span>
+          <span>{{ post.likes }}</span>
+        </a>
+        <a href="{{ url_for('profile', username=post.author_username()) }}" class="action-btn">
+          <span class="icon">&#9671;</span>
+          <span>Profile</span>
+        </a>
+        {% if me and post.author_username() != me.username %}
+        <a href="{{ url_for('chat', recipient_name=post.author_username()) }}" class="action-btn">
+          <span class="icon">&#9993;</span>
+          <span>Message</span>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty">
+      <div class="empty-icon">&#127758;</div>
+      No echoes yet. <a href="{{ url_for('newpost') }}" class="gold">Be the first.</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

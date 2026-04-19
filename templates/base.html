@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}AfriUnite{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+</head>
+<body>
+
+<div class="kente-bar"></div>
+
+{% if me %}
+<nav class="navbar">
+  <a href="{{ url_for('home') }}" class="navbar-brand">
+    <div class="brand-icon">&#9789;</div>
+    AfriUnite
+  </a>
+  <div class="navbar-links">
+    <a href="{{ url_for('home') }}"
+       class="nav-link {% if request.endpoint == 'home' %}active{% endif %}">Feed</a>
+    <a href="{{ url_for('newpost') }}"
+       class="nav-link {% if request.endpoint == 'newpost' %}active{% endif %}">+ Echo</a>
+    <a href="{{ url_for('chat') }}"
+       class="nav-link {% if request.endpoint == 'chat' %}active{% endif %}">Messages</a>
+    <a href="{{ url_for('notification') }}"
+       class="nav-link {% if request.endpoint == 'notification' %}active{% endif %}">
+      Alerts{% if notif_count > 0 %}&nbsp;<span class="notif-badge">{{ notif_count }}</span>{% endif %}
+    </a>
+    <a href="{{ url_for('profile', username=me.username) }}">
+      {% if me.avatar_url %}
+        <img src="{{ me.avatar_url }}" class="nav-avatar-img" alt="{{ me.username }}"/>
+      {% else %}
+        <div class="nav-avatar">{{ me.initials() }}</div>
+      {% endif %}
+    </a>
+    <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+  </div>
+</nav>
+{% endif %}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-wrap">
+    {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var ta = document.getElementById('post-textarea');
+  var cc = document.getElementById('char-count');
+  if (ta && cc) {
+    ta.addEventListener('input', function () {
+      var len = ta.value.length;
+      cc.textContent = len + ' / 500';
+      cc.style.color = len > 460 ? '#C8521A' : '#6B6560';
+    });
+  }
+  var msgBox = document.getElementById('msg-box');
+  if (msgBox) { msgBox.scrollTop = msgBox.scrollHeight; }
+});
+</script>
+</body>
+</html>
